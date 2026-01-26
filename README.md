@@ -19,8 +19,8 @@ The core mission was to create a digital presence that reflects "Timeless Elegan
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repo-url>
-cd jora-ecommerce/frontend
+git clone https://github.com/edusphere-coder/jora-ecommerce-frontend
+cd jora-ecommerce-frontend
 ```
 
 ### 2. Local Development
