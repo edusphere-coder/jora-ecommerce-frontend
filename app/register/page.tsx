@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,36 +11,50 @@ import Link from 'next/link';
 export default function RegisterPage() {
     const router = useRouter();
     const [formData, setFormData] = useState({
+        name: '',
         email: '',
-        password: '',
-        first_name: '',
-        last_name: '',
         phone: '',
+        password: '',
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+    useEffect(() => {
+        // Redirect if already logged in
+        const token = localStorage.getItem('token');
+        if (token) {
+            router.push('/');
+        } else {
+            setIsCheckingAuth(false);
+        }
+    }, [router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         setError('');
+        setSuccess('');
 
         try {
             await authAPI.register(formData);
-            // Auto login after registration
-            const loginResponse = await authAPI.login({
-                email: formData.email,
-                password: formData.password,
-            });
-            localStorage.setItem('access_token', loginResponse.data.access_token);
-            localStorage.setItem('refresh_token', loginResponse.data.refresh_token);
-            router.push('/');
+            setSuccess('Registration successful! Please check your email to verify your account.');
+            setFormData({ name: '', email: '', phone: '', password: '' });
+            setTimeout(() => {
+                router.push('/login');
+            }, 3000);
         } catch (err: any) {
-            setError(err.response?.data?.detail || 'Registration failed');
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Registration failed';
+            setError(errorMsg);
         } finally {
             setLoading(false);
         }
     };
+
+    if (isCheckingAuth) {
+        return null;
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
@@ -55,26 +69,21 @@ export default function RegisterPage() {
                                 {error}
                             </div>
                         )}
+                        
+                        {success && (
+                            <div className="bg-green-50 text-green-600 p-3 rounded-md text-sm">
+                                {success}
+                            </div>
+                        )}
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium mb-2">First Name</label>
-                                <Input
-                                    required
-                                    value={formData.first_name}
-                                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                                    placeholder="John"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium mb-2">Last Name</label>
-                                <Input
-                                    required
-                                    value={formData.last_name}
-                                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                                    placeholder="Doe"
-                                />
-                            </div>
+                        <div>
+                            <label className="block text-sm font-medium mb-2">Full Name</label>
+                            <Input
+                                required
+                                value={formData.name}
+                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                placeholder="John Doe"
+                            />
                         </div>
 
                         <div>
@@ -92,9 +101,10 @@ export default function RegisterPage() {
                             <label className="block text-sm font-medium mb-2">Phone</label>
                             <Input
                                 type="tel"
+                                required
                                 value={formData.phone}
                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                placeholder="+91 1234567890"
+                                placeholder="+1234567890"
                             />
                         </div>
 
@@ -108,6 +118,9 @@ export default function RegisterPage() {
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                 placeholder="••••••••"
                             />
+                            <p className="text-xs text-gray-500 mt-1">
+                                Min 8 chars, uppercase, lowercase, number, and symbol required
+                            </p>
                         </div>
 
                         <Button type="submit" className="w-full" disabled={loading}>

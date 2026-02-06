@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import UserMenu from '@/components/user-menu';
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,9 +43,9 @@ export default function Header() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                             </svg>
                         </Link>
-                        <Link href="/login">
-                            <Button variant="outline" size="sm">Login</Button>
-                        </Link>
+                        <div className="hidden md:block">
+                            <UserMenu />
+                        </div>
 
                         {/* Mobile menu button */}
                         <button
@@ -76,6 +77,9 @@ export default function Header() {
                         <Link href="/contact" className="block text-sm font-medium hover:text-amber-700 transition-colors">
                             Contact
                         </Link>
+                        <div className="pt-4 border-t">
+                            <UserMenu />
+                        </div>
                     </nav>
                 )}
             </div>

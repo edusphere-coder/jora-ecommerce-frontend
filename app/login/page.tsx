@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,17 @@ export default function LoginPage() {
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+    useEffect(() => {
+        // Redirect if already logged in
+        const token = localStorage.getItem('token');
+        if (token) {
+            router.push('/');
+        } else {
+            setIsCheckingAuth(false);
+        }
+    }, [router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -24,15 +35,19 @@ export default function LoginPage() {
 
         try {
             const response = await authAPI.login(formData);
-            localStorage.setItem('access_token', response.data.access_token);
-            localStorage.setItem('refresh_token', response.data.refresh_token);
+            localStorage.setItem('token', response.data.token);
             router.push('/');
         } catch (err: any) {
-            setError(err.response?.data?.detail || 'Login failed');
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Login failed';
+            setError(errorMsg);
         } finally {
             setLoading(false);
         }
     };
+
+    if (isCheckingAuth) {
+        return null;
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
