@@ -93,7 +93,7 @@ export const login = async (req, res, next) => {
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) {
-      return res.status(401).json({ message: "Invalid credentials" });
+      return res.status(401).json({ message: "Password is wrong" });
     }
 
     if (!user.isVerified) {
