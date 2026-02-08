@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useParams } from 'next/navigation';
-import { productsAPI } from '@/lib/api';
+import { useParams, useRouter } from 'next/navigation';
+import { productsAPI, cartAPI, wishlistAPI } from '@/lib/api';
 import { Product, ProductVariant } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { formatPrice, calculateDiscountedPrice } from '@/lib/utils';
@@ -11,11 +11,14 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export default function ProductDetailPage() {
     const { slug } = useParams();
+    const router = useRouter();
     const [product, setProduct] = useState<Product | null>(null);
     const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
     const [loading, setLoading] = useState(true);
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(0);
+    const [addingToCart, setAddingToCart] = useState(false);
+    const [addingToWishlist, setAddingToWishlist] = useState(false);
 
     useEffect(() => {
         fetchProduct();
@@ -110,6 +113,77 @@ export default function ProductDetailPage() {
             console.error('Error fetching product:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleAddToBag = async () => {
+        if (!product || !selectedVariant) {
+            alert('Please select a size');
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Please login to add items to cart');
+            router.push('/login');
+            return;
+        }
+
+        const price = calculateDiscountedPrice(product.base_price, product.discount_percentage);
+
+        setAddingToCart(true);
+        try {
+            await cartAPI.add({
+                productId: product.id,
+                productSlug: product.slug,
+                name: product.name,
+                price: price,
+                image: selectedVariant.images?.[0] || '/hero-banner.png',
+                quantity: quantity,
+                size: selectedVariant.size,
+                color: selectedVariant.color,
+            });
+            alert('Added to cart successfully!');
+        } catch (error: any) {
+            const errorMsg = error.response?.data?.message || 'Failed to add to cart';
+            alert(errorMsg);
+        } finally {
+            setAddingToCart(false);
+        }
+    };
+
+    const handleAddToWishlist = async () => {
+        if (!product || !selectedVariant) {
+            alert('Please select a size');
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('Please login to add items to wishlist');
+            router.push('/login');
+            return;
+        }
+
+        const price = calculateDiscountedPrice(product.base_price, product.discount_percentage);
+
+        setAddingToWishlist(true);
+        try {
+            await wishlistAPI.add({
+                productId: product.id,
+                productSlug: product.slug,
+                name: product.name,
+                price: price,
+                image: selectedVariant.images?.[0] || '/hero-banner.png',
+                size: selectedVariant.size,
+                color: selectedVariant.color,
+            });
+            alert('Added to wishlist successfully!');
+        } catch (error: any) {
+            const errorMsg = error.response?.data?.message || 'Failed to add to wishlist';
+            alert(errorMsg);
+        } finally {
+            setAddingToWishlist(false);
         }
     };
 
@@ -209,8 +283,24 @@ export default function ProductDetailPage() {
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                            <Button variant="luxury" size="lg" className="flex-1">Add to Bag</Button>
-                            <Button variant="outline" size="lg" className="flex-1">Add to Wishlist</Button>
+                            <Button 
+                                variant="luxury" 
+                                size="lg" 
+                                className="flex-1"
+                                onClick={handleAddToBag}
+                                disabled={addingToCart || !selectedVariant}
+                            >
+                                {addingToCart ? 'Adding...' : 'Add to Bag'}
+                            </Button>
+                            <Button 
+                                variant="outline" 
+                                size="lg" 
+                                className="flex-1"
+                                onClick={handleAddToWishlist}
+                                disabled={addingToWishlist || !selectedVariant}
+                            >
+                                {addingToWishlist ? 'Adding...' : 'Add to Wishlist'}
+                            </Button>
                         </div>
 
                         {/* Details Accordion (Simplified) */}

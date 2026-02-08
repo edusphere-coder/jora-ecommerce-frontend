@@ -4,6 +4,9 @@ import express from "express";
 
 import { connectDb } from "./config/db.js";
 import authRoutes from "./routes/auth.js";
+import cartRoutes from "./routes/cart.js";
+import wishlistRoutes from "./routes/wishlist.js";
+import orderRoutes from "./routes/order.js";
 
 dotenv.config();
 
@@ -20,6 +23,9 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.use((err, _req, res, _next) => {
   const status = err.status || 500;

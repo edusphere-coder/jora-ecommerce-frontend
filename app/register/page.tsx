@@ -82,7 +82,7 @@ export default function RegisterPage() {
                                 required
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                placeholder="John Doe"
+                                placeholder="Jora Shop"
                             />
                         </div>
 

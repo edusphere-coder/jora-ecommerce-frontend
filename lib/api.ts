@@ -58,9 +58,16 @@ export const productsAPI = {
 export const cartAPI = {
   get: () => api.get('/api/cart'),
   add: (data: any) => api.post('/api/cart/add', data),
-  update: (id: number, data: any) => api.put(`/api/cart/${id}`, data),
-  remove: (id: number) => api.delete(`/api/cart/${id}`),
-  clear: () => api.delete('/api/cart'),
+  updateItem: (itemId: string, data: any) => api.put(`/api/cart/item/${itemId}`, data),
+  removeItem: (itemId: string) => api.delete(`/api/cart/item/${itemId}`),
+  clear: () => api.delete('/api/cart/clear'),
+};
+
+export const wishlistAPI = {
+  get: () => api.get('/api/wishlist'),
+  add: (data: any) => api.post('/api/wishlist/add', data),
+  removeItem: (itemId: string) => api.delete(`/api/wishlist/item/${itemId}`),
+  clear: () => api.delete('/api/wishlist/clear'),
 };
 
 export const ordersAPI = {
